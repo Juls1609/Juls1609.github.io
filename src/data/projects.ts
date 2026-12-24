@@ -3,6 +3,20 @@ export type ProjectLink = {
   url: string;
 };
 
+export type Publication = {
+  title: string;
+  authors: string;
+  journal: string;
+  doi: string;
+};
+
+/** A forecast checked against what actually happened. */
+export type ForecastCheck = {
+  intro: string;
+  rows: { stage: string; correct: number; total: number; note: string }[];
+  caveat: string;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -18,12 +32,20 @@ export type Project = {
   image?: string;
   imageAlt?: string;
   imageCaption?: string;
+  /** Set for very wide, detailed images: phones scroll them sideways instead of shrinking them. */
+  imageScroll?: boolean;
   /** Image for the homepage card; falls back to `image`. */
   cardImage?: string;
   /** Main link (live app or site), shown on the card and the project page. */
   demo?: ProjectLink;
   /** Code link, shown on the project page. */
   repository?: ProjectLink;
+  /** Extra links, shown on the project page after the main ones. */
+  links?: ProjectLink[];
+  /** Citation details for published papers. */
+  publication?: Publication;
+  /** How a forecast compared with the real results. */
+  forecastCheck?: ForecastCheck;
 };
 
 // Projects appear on the homepage in this order (up to six).
@@ -34,9 +56,9 @@ export const projects: Project[] = [
     eyebrow: 'Peer-reviewed paper · Movement analysis · 3D tracking',
     year: '2026',
     summary:
-      'A proof-of-concept study using 3D skeletal tracking to quantify how professional footballers orient their heads during ball-conduction versus off-ball play — the first continuous, frame-by-frame analysis of its kind in real match data.',
+      'A proof-of-concept study using 3D skeletal tracking to quantify how professional footballers orient their heads during ball-conduction versus off-ball play: one of the first continuous, frame-by-frame analyses of its kind in real match data.',
     challenge:
-      'Coaches have long told players to "keep their heads up", but measuring head orientation continuously across a full match, distinguishing ball-conduction from off-ball movement, and connecting gaze behaviour to tactical context had never been done at this scale. The question was whether 3D skeletal tracking could make it tractable.',
+      'Coaches have long told players to "keep their heads up", but measuring head orientation continuously across a full match, distinguishing ball-conduction from off-ball movement, and connecting gaze behaviour to tactical context had rarely been attempted in real matches. The question was whether 3D skeletal tracking could make it tractable.',
     approach: [
       'Collected 3D skeletal tracking data from a single LALIGA match at 25 Hz, covering all 32 players and 145,615 frames across the full 90 minutes.',
       'Defined ball-conduction episodes from event data and labelled every frame as on-ball or off-ball for each player.',
@@ -56,6 +78,14 @@ export const projects: Project[] = [
     imageAlt: '3D skeletal model of a football player with diagrams showing how vertical (θ) and lateral (φ) head orientation angles are computed relative to the ear midpoint, nose, and shoulder axis.',
     imageCaption: 'Methodology: 3D skeletal tracking landmarks and the two head orientation angles — vertical tilt (θ) and lateral rotation (φ) — computed for each frame.',
     demo: { label: 'Read the paper (open access)', url: 'https://www.sciencedirect.com/science/article/pii/S3050544526000423' },
+    links: [{ label: 'Press release', url: 'https://www.eurekalert.org/news-releases/1154410' }],
+    publication: {
+      title:
+        'Continuous head pose characterization across velocities and playing positions in a professional soccer match: A proof-of-concept study',
+      authors: 'Julieta Schwartz-Cerveny, Kongyun Huang, Ricardo Resta, Roberto López del Campo, Javier M. Buldú',
+      journal: 'Intelligent Sports and Health, 2(4), 265–276 (2026)',
+      doi: '10.1016/j.ish.2026.09.003',
+    },
   },
   {
     slug: 'liga-f-2023-24',
@@ -94,7 +124,7 @@ export const projects: Project[] = [
     eyebrow: 'Tournament simulation · Football analytics',
     year: '2026',
     summary:
-      'A 48-team tournament simulator and Streamlit dashboard that turns uncertainty in group-stage and knockout results into an explorable World Cup forecast.',
+      'A 48-team tournament simulator and Streamlit dashboard, built before the World Cup. Its consensus bracket had Spain beating Argentina in the final, which is what happened.',
     challenge:
       'The expanded 2026 format introduces 12 groups, eight best third-place qualifiers, and 495 official third-place allocation combinations. The objective was to produce a coherent, transparent bracket rather than independent match predictions that cannot coexist in a real tournament path.',
     approach: [
@@ -104,6 +134,7 @@ export const projects: Project[] = [
       'Generate a consensus bracket and a responsive Streamlit dashboard for group, ranking, and knockout exploration.',
     ],
     outcomes: [
+      'Called the champion, both finalists and all four semi-finalists before the tournament began.',
       'A validated 32-match knockout tree with correct winner carry-over and third-place playoff.',
       'Team-level probabilities for reaching each knockout stage and becoming champion.',
       'A visual dashboard designed to make the model and tournament path easy to inspect.',
@@ -112,8 +143,22 @@ export const projects: Project[] = [
     dataset: 'Historical match and shootout results, team Elo ratings, and the published FIFA World Cup 2026 competition format.',
     image: 'images/world-cup-2026-bracket.png',
     imageAlt: 'World Cup 2026 predictor consensus knockout bracket, showing the round of 32 through the final.',
-    imageCaption: 'Consensus knockout bracket from the World Cup 2026 Predictor.',
+    imageCaption: 'Consensus knockout bracket, produced before the tournament began.',
+    imageScroll: true,
+    cardImage: 'images/world-cup-2026-card.png',
+    forecastCheck: {
+      intro: 'The bracket was final before the tournament began. This is how many of the teams it placed in each round actually got there.',
+      rows: [
+        { stage: 'Champion', correct: 1, total: 1, note: 'Spain, 1–0 against Argentina after extra time' },
+        { stage: 'Finalists', correct: 2, total: 2, note: 'Spain and Argentina' },
+        { stage: 'Semi-finalists', correct: 4, total: 4, note: 'Spain, Argentina, France and England' },
+        { stage: 'Quarter-finalists', correct: 5, total: 8, note: 'Missed Morocco, Norway and Switzerland' },
+        { stage: 'Round of 16', correct: 10, total: 16, note: 'Missed Colombia, Egypt, Morocco, Norway, Paraguay and Switzerland' },
+        { stage: 'Round of 32', correct: 27, total: 32, note: 'Missed Cape Verde, DR Congo, Ghana, Norway and South Africa' },
+      ],
+      caveat:
+        'One tournament cannot prove a model. The forecast gave Spain a 53.7% chance in the final, so luck played its part too.',
+    },
     demo: { label: 'Open live Streamlit app', url: 'https://worldcuppredictor2026.streamlit.app' },
-    repository: { label: 'GitHub profile', url: 'https://github.com/Juls1609?tab=repositories' },
   },
 ];

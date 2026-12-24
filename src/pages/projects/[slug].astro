@@ -22,7 +22,16 @@ const home = import.meta.env.BASE_URL;
 
       {project.image ? (
         <figure class="bracket-figure">
-          <img src={`${home}${project.image}`} alt={project.imageAlt ?? ''} />
+          {project.imageScroll ? (
+            <>
+              <p class="scroll-hint">Swipe sideways to see the whole image</p>
+              <div class="figure-scroll" role="region" aria-label="Scrollable image" tabindex="0">
+                <img src={`${home}${project.image}`} alt={project.imageAlt ?? ''} />
+              </div>
+            </>
+          ) : (
+            <img src={`${home}${project.image}`} alt={project.imageAlt ?? ''} />
+          )}
           {project.imageCaption && <figcaption>{project.imageCaption}</figcaption>}
         </figure>
       ) : (
@@ -30,6 +39,22 @@ const home = import.meta.env.BASE_URL;
           <div class="pitch-lines"></div>
           <div class="visual-label">{project.eyebrow.toUpperCase()}</div>
         </div>
+      )}
+
+      {project.forecastCheck && (
+        <section class="project-extra">
+          <h2>How the forecast did</h2>
+          <p>{project.forecastCheck.intro}</p>
+          <table class="forecast-table">
+            <thead><tr><th scope="col">Round</th><th scope="col">Correct</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              {project.forecastCheck.rows.map((row) => (
+                <tr><th scope="row">{row.stage}</th><td class="forecast-score">{row.correct} of {row.total}</td><td>{row.note}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p>{project.forecastCheck.caveat}</p>
+        </section>
       )}
 
       <div class="project-grid">
@@ -55,6 +80,15 @@ const home = import.meta.env.BASE_URL;
         </section>
       </div>
 
+      {project.publication && (
+        <section class="project-extra">
+          <h2>Publication</h2>
+          <p><strong>{project.publication.title}</strong></p>
+          <p>{project.publication.authors}</p>
+          <p>{project.publication.journal} · DOI <a href={`https://doi.org/${project.publication.doi}`} target="_blank" rel="noreferrer">{project.publication.doi}</a></p>
+        </section>
+      )}
+
       <section class="tools-section">
         <h2>Tools and technologies</h2>
         <ul class="tag-list large-tags">
@@ -63,6 +97,7 @@ const home = import.meta.env.BASE_URL;
         <div class="project-actions">
           {project.demo && <a class="button button-dark" href={project.demo.url} target="_blank" rel="noreferrer">{project.demo.label} ↗</a>}
           {project.repository && <a class="button button-light" href={project.repository.url} target="_blank" rel="noreferrer">{project.repository.label} ↗</a>}
+          {project.links?.map((link) => <a class="button button-light" href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
         </div>
       </section>
     </article>
